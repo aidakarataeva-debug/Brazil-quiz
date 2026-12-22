@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Бразилия — автоматическая викторина</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:18px 12px;background:linear-gradient(135deg,#fff2d9,#e8f5e9);font-family:Arial,sans-serif;color:#263238}
+main{max-width:720px;margin:auto;background:#fff;border-radius:20px;padding:22px;box-shadow:0 10px 30px #00000012}
+h1{color:#a52a22;font-size:clamp(25px,5vw,34px);margin:12px 0}p{line-height:1.5}
+.tag{display:inline-block;background:#fff0c9;color:#72500d;padding:7px 12px;border-radius:20px;font-size:13px;font-weight:bold}
+.progress{height:8px;background:#eee;border-radius:8px;overflow:hidden;margin:18px 0}.bar{height:100%;width:0;background:#198754;transition:width .2s}
+.question{padding:16px;border:1px solid #eee1d5;border-radius:14px;margin:13px 0}.question h2{font-size:18px;margin:0 0 12px}
+.options{display:grid;gap:8px}label{display:flex;gap:10px;align-items:flex-start;padding:11px;border:1px solid #e4e4e4;border-radius:10px;cursor:pointer;line-height:1.35}
+label:has(input:checked){background:#fff6ed;border-color:#b52b22}input{accent-color:#a52a22;margin-top:3px}
+.feedback{font-size:14px;margin-top:10px;font-weight:bold;min-height:18px}.correct{color:#16804a}.wrong{color:#b42318}
+#result{display:none;padding:17px;border-radius:13px;background:#eff8f1;margin-top:18px;line-height:1.5}
+#again{display:none;margin-top:12px;background:#176b45;color:#fff;border:0;padding:12px 16px;border-radius:10px;font-weight:bold;font-size:15px}
+small{color:#65716a}
+</style>
+</head>
+<body>
+<main>
+<span class="tag">Путешествие по Бразилии · Шаг 2</span>
+<h1>Новогодний карнавал: проверь себя!</h1>
+<p>Выбирай ответ. После каждого выбора сайт сразу покажет, правильно ли ты ответил. В конце результат подсчитается автоматически.</p>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<form id="quiz">
+<section class="question" data-answer="b" data-explain="Собирательное числительное «двое» употребляется с существительным «друзья» — названием лиц мужского пола.">
+<h2>1. Как правильно сказать?</h2><div class="options">
+<label><input type="radio" name="q1" value="a"> Два друзей пришли на праздник.</label>
+<label><input type="radio" name="q1" value="b"> Двое друзей пришли на праздник.</label>
+<label><input type="radio" name="q1" value="c"> Двум друзей пришли на праздник.</label></div><div class="feedback"></div></section>
+<section class="question" data-answer="a" data-explain="С существительным женского рода «девочки» употребляется количественное числительное «две».">
+<h2>2. Выбери правильное предложение.</h2><div class="options">
+<label><input type="radio" name="q2" value="a"> Две девочки участвуют в карнавале.</label>
+<label><input type="radio" name="q2" value="b"> Двое девочки участвуют в карнавале.</label>
+<label><input type="radio" name="q2" value="c"> Двум девочки участвуют в карнавале.</label></div><div class="feedback"></div></section>
+<section class="question" data-answer="c" data-explain="После предлога «с» нужен творительный падеж: с кем? — с тремя друзьями.">
+<h2>3. Как правильно употребить числительное?</h2><div class="options">
+<label><input type="radio" name="q3" value="a"> Мы встретились с три друзьями.</label>
+<label><input type="radio" name="q3" value="b"> Мы встретились с трое друзьями.</label>
+<label><input type="radio" name="q3" value="c"> Мы встретились с тремя друзьями.</label></div><div class="feedback"></div></section>
+<section class="question" data-answer="b" data-explain="Собирательное числительное «трое» в винительном падеже имеет форму «троих»: увидел кого? — троих мальчиков.">
+<h2>4. Найди правильный вариант.</h2><div class="options">
+<label><input type="radio" name="q4" value="a"> Я увидел три мальчиков.</label>
+<label><input type="radio" name="q4" value="b"> Я увидел троих мальчиков.</label>
+<label><input type="radio" name="q4" value="c"> Я увидел трое мальчиков.</label></div><div class="feedback"></div></section>
+<section class="question" data-answer="a" data-explain="С существительным женского рода «подруги» используется форма «обе».">
+<h2>5. Какое предложение составлено верно?</h2><div class="options">
+<label><input type="radio" name="q5" value="a"> Обе подруги пришли вместе.</label>
+<label><input type="radio" name="q5" value="b"> Оба подруги пришли вместе.</label>
+<label><input type="radio" name="q5" value="c"> Обоим подруги пришли вместе.</label></div><div class="feedback"></div></section>
+</form>
+<div id="result" aria-live="polite"></div>
+<button id="again" onclick="location.reload()">Пройти ещё раз</button>
+<p><small>Ответы проверяются автоматически после каждого нажатия.</small></p>
+</main>
+<script>
+const qs=[...document.querySelectorAll('.question')],bar=document.getElementById('bar'),result=document.getElementById('result'),again=document.getElementById('again');
+let locked=false;
+document.getElementById('quiz').addEventListener('change',e=>{
+ if(!e.target.matches('input[type=radio]')||locked)return;
+ const q=e.target.closest('.question'),right=e.target.value===q.dataset.answer,fb=q.querySelector('.feedback');
+ q.querySelectorAll('input').forEach(x=>x.disabled=true);
+ fb.textContent=right?'✓ Верно!':'✗ Неверно. '+q.dataset.explain;
+ fb.className='feedback '+(right?'correct':'wrong');
+ const done=qs.filter(x=>x.querySelector('input:disabled')).length;
+ bar.style.width=(done/qs.length*100)+'%';
+ if(done===qs.length){
+   const score=qs.filter(x=>x.querySelector('input:checked')?.value===x.dataset.answer).length;
+   const phrase=score===5?'Превосходно! Все ответы правильные.':score>=3?'Хороший результат! Повтори правила и попробуй ещё раз.':'Повтори склонение и употребление числительных, затем пройди викторину снова.';
+   result.innerHTML='<strong>Итог: '+score+' из '+qs.length+' правильных ответов.</strong><br>'+phrase;
+   result.style.display='block';again.style.display='inline-block';result.scrollIntoView({behavior:'smooth',block:'center'});
+ }
+});
+</script>
+</body></html>
